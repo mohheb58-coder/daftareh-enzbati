@@ -1057,7 +1057,7 @@
 // ============================================================
 // CONFIG
 // ============================================================
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycby9DkAvH2N2gcBrYIa3saCKEh8UT9y67eFQRghTxIZ5xEDR1GxfplTFSxlprPKp3p_iEQ/exec';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxlprCEWZgiDGoH0GGhbZqQknwzB2Ga5_1D6PKkIQ1_7JEJ6U3yr9ahFqo7O0xKsxeqzg/exec';
 
 // رنگ‌های کارت به ترتیب پایه/کلاس
 const ACCENT_COLORS = [
@@ -1473,7 +1473,20 @@ async function fetchDisciplineCounts(force = false) {
   if (!force && disciplineCountsMap) return disciplineCountsMap;
   if (!force && disciplineCountsPromise) return disciplineCountsPromise;
   disciplineCountsPromise = api('getDisciplineCounts').then(r => {
-    disciplineCountsMap = (r && r.success && r.data) ? r.data : {};
+    // سرور شمارش را با کلید «نام|نام‌خانوادگی|پایه|کلاس» می‌دهد. چون در سوابق قدیمی
+    // نام‌های دو‌قسمتی (مثل امیر علی) جابه‌جا ثبت شده‌اند، شمارش‌ها را دوباره بر اساس
+    // «نام کامل + پایه + کلاس» جمع می‌کنیم تا ثبت درست و نادرست یکی حساب شوند.
+    const raw = (r && r.success && r.data) ? r.data : {};
+    const merged = {};
+    Object.keys(raw).forEach(k => {
+      const p = k.split('|');
+      if (p.length < 4) { merged[k] = (merged[k] || 0) + (raw[k] || 0); return; }
+      const cls = p.pop(), grade = p.pop();
+      const full = p.join(' ');
+      const nk = fullKey(full, grade, cls);
+      merged[nk] = (merged[nk] || 0) + (raw[k] || 0);
+    });
+    disciplineCountsMap = merged;
     disciplineCountsPromise = null;
     return disciplineCountsMap;
   }).catch(() => {
@@ -1487,20 +1500,32 @@ function invalidateAllRecords() {
   allRecordsFlat = null;
   disciplineCountsMap = null;
 }
+// نرمال‌سازی نام: یکسان‌سازی ی/ک عربی، تبدیل نیم‌فاصله و فاصله‌های مختلف به یک فاصله
+function normName(s) {
+  return String(s == null ? '' : s)
+    .replace(/\u064A/g, '\u06CC').replace(/\u0643/g, '\u06A9')
+    .replace(/[\u200c\u200f\u200e\u00a0\s]+/g, ' ')
+    .trim();
+}
+// کلید یکتا بر اساس «نام کامل» — مستقل از اینکه نام و نام‌خانوادگی در کجا از هم جدا شده باشند
+function fullKey(full, grade, cls) {
+  return normName(full) + '|' + String(grade).trim() + '|' + String(cls).trim();
+}
+function studentFullKey(s) { return fullKey(s.name + ' ' + s.family, s.grade, s.class); }
+function recordFullKey(r)  { return fullKey(r.name + ' ' + r.family, r.grade, r.class); }
+
 function countRecordsFor(s, flat) {
+  const k = studentFullKey(s);
   let c = 0;
-  for (let i = 0; i < flat.length; i++) {
-    const r = flat[i];
-    if (r.name === s.name && r.family === s.family && r.grade === s.grade && r.class === s.class) c++;
-  }
+  for (let i = 0; i < flat.length; i++) if (recordFullKey(flat[i]) === k) c++;
   return c;
 }
 function countForStudent(s, countsMap) {
-  const key = s.name + '|' + s.family + '|' + s.grade + '|' + s.class;
-  return countsMap[key] || 0;
+  return countsMap[studentFullKey(s)] || 0;
 }
 function recordsFor(s, flat) {
-  return flat.filter(r => r.name === s.name && r.family === s.family && r.grade === s.grade && r.class === s.class);
+  const k = studentFullKey(s);
+  return flat.filter(r => recordFullKey(r) === k);
 }
 
 // ============================================================
