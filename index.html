@@ -135,7 +135,7 @@
   /* ===== STUDENT CARD ===== */
   .student-grid { display: grid; gap: 12px; }
   .student-card {
-    background: #fff;
+    background: var(--row-bg, #fff);
     border-radius: 18px;
     padding: 16px 18px;
     display: flex;
@@ -148,6 +148,21 @@
     position: relative;
     overflow: hidden;
   }
+  .student-card { border-top: 2px solid #000 !important; border-bottom: 2px solid #000 !important; }
+  .student-card::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: var(--card-accent, var(--sky));
+    border-radius: 18px 0 0 18px;
+  }
+  html.row-blue .student-card.alt   { background: #e3f1ff !important; }
+  html.row-green .student-card.alt  { background: #e4f7ea !important; }
+  html.row-yellow .student-card.alt { background: #fff6cc !important; }
+  html.row-pink .student-card.alt   { background: #ffe4ef !important; }
+  html.row-grad .student-card       { background: linear-gradient(90deg, #f3e8ff 0%, #e0f2fe 100%) !important; }
+  html.row-grad .student-card.alt   { background: linear-gradient(90deg, #e0f2fe 0%, #f3e8ff 100%) !important; }
   .student-card::before {
     content: '';
     position: absolute;
@@ -172,6 +187,46 @@
     background: var(--card-accent, var(--sky));
   }
   .card-info { flex: 1; }
+  .avatar-img { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .split-counts { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+  .sc { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .sc-abs { background: #FDECEA; color: #c0392b; }
+  .sc-disc { background: #FFF3CD; color: #856404; }
+  .sc.zero { opacity: .45; }
+  .sc.hot { box-shadow: 0 0 0 2px #e53935; }
+  .phone-line { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .phone-item { font-size: 11px; background: #f1f5f9; border-radius: 999px; padding: 2px 8px; color: #334155; display: inline-flex; gap: 4px; align-items: center; }
+  .phone-item a { text-decoration: none; font-size: 13px; }
+  .rank-col { border-radius: 14px; overflow: hidden; border: 1px solid #e5e7eb; background: #fff; }
+  .rank-col-head { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; font-size: 13px; font-weight: 900; color: #fff; }
+  .rank-col-head.abs { background: linear-gradient(135deg, #e53935, #ef5350); }
+  .rank-col-head.disc { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #3b2a00; }
+  .rank-col-head .rank-col-total { font-size: 11px; font-weight: 800; background: rgba(255,255,255,.35); padding: 2px 8px; border-radius: 999px; }
+  .rank-item.abs { background: #fff5f5; border-right: 4px solid #e53935; }
+  .rank-item.disc { background: #fffbeb; border-right: 4px solid #f59e0b; }
+  .rank-item { border-bottom: 1px solid #000; margin-bottom: 0 !important; border-radius: 0 !important; }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-item.abs:nth-child(even) { background: #ffeded; }
+  .rank-item.disc:nth-child(even) { background: #fef1c7; }
+  .rank-item.abs:hover { background: #fdeaea; }
+  .rank-item.disc:hover { background: #fef3c7; }
+  .rank-empty { padding: 14px; font-size: 12px; color: var(--sub); text-align: center; }
+  .rank-more { display: flex; gap: 6px; justify-content: center; padding: 8px; }
+  .rank-foot { font-size: 11px; color: var(--sub); text-align: center; padding: 6px; border-top: 1px dashed #e5e7eb; }
+  .rank-item .rn-name { font-size: 13px; font-weight: 800; }
+  .rank-item .rc { min-width: 34px; text-align: center; }
+  .rank-item .rc.hot { background: #e53935 !important; color: #fff !important; }
+  .rank-item .phone-line { margin-top: 3px; gap: 4px; }
+  .rank-item .phone-item { font-size: 10px; padding: 1px 6px; }
+  .rank-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 12px; background: #f8f9fc; margin-bottom: 6px; cursor: pointer; }
+  .rank-item:hover { background: #eef2fb; }
+  .rank-item .rk { font-weight: 900; width: 20px; text-align: center; color: var(--sub); }
+  .rank-item .rn { flex: 1; font-size: 13px; font-weight: 700; }
+  .rank-item .rm { font-size: 11px; color: var(--sub); }
+  .rank-item .rc { font-weight: 900; font-size: 13px; padding: 3px 9px; border-radius: 999px; }
+  .rank-item .rc.hot { background: #e53935; color: #fff; }
+  .rank-avatar { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+  .rank-avatar-fallback { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; }
   .card-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
   .card-meta { font-size: 12px; color: var(--sub); }
   .badge-count {
@@ -668,6 +723,38 @@
     .hero { flex-direction: column; text-align: center; }
   }
 
+  /* ===== نمایش در گوشی ===== */
+  @media (max-width: 640px) {
+    .header-inner { padding: 10px 12px; gap: 8px; }
+    .header-icon { width: 42px; height: 42px; font-size: 22px; border-radius: 12px; flex-shrink: 0; }
+    .header-title { font-size: 15px; }
+    .header-sub { font-size: 11px; }
+    .header-back { padding: 7px 10px; font-size: 12px; }
+    .main { padding: 12px 10px 40px; }
+    .sec-card { padding: 14px; border-radius: 14px; }
+    .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .filter-row > * { min-width: 0; width: 100%; }
+    .filter-row > input, .filter-row > [style*="flex-wrap"] { grid-column: 1 / -1; }
+    .inp { font-size: 14px; }
+    #topPanel [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+    #topPanel summary span:first-child { font-size: 14px; }
+    .rank-item .rn-name { font-size: 13px; }
+    .student-card { padding: 12px; gap: 10px; flex-wrap: wrap; }
+    .card-info { min-width: 0; flex: 1 1 60%; }
+    .card-name { font-size: 14px; word-break: break-word; }
+    .card-meta { font-size: 11px; }
+    .avatar { width: 40px; height: 40px; font-size: 18px; border-radius: 12px; }
+    .avatar-img { width: 40px; height: 40px; border-radius: 12px; }
+    .split-counts { flex-wrap: wrap; gap: 4px; }
+    .sc { font-size: 11px; padding: 3px 7px; }
+    .open-btn { padding: 6px 10px; font-size: 12px; }
+    .student-banner { padding: 14px; gap: 12px; }
+    .student-banner h2 { font-size: 16px; }
+    .phone-item { font-size: 10px; }
+    img, table { max-width: 100%; }
+    .p-table, table { font-size: 12px; }
+  }
+
   /* loading spinner */
   .spin-wrap { text-align: center; padding: 40px; color: var(--sub); font-size: 14px; }
   .spinner {
@@ -723,10 +810,24 @@
         <option value="5">کلاس ۵</option>
         <option value="6">کلاس ۶</option>
       </select>
+      <select class="inp" id="rowStyleSel" onchange="applyRowStyle(this.value)" title="ترکیب رنگ ردیف‌ها">
+        <option value="plain">🎨 ترکیب: پیش‌فرض</option>
+        <option value="blue">🔵 آبی و سفید</option>
+        <option value="green">🟢 سبز و سفید</option>
+        <option value="yellow">🟡 زرد و سفید</option>
+        <option value="pink">🌸 صورتی و سفید</option>
+        <option value="grad">🌈 گرادیان ملایم</option>
+      </select>
+      <label title="رنگ پس‌زمینه ردیف دانش‌آموزان" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sub);">
+        🎨 رنگ ردیف
+        <input type="color" id="rowBgPick" value="#ffffff" oninput="applyRowBg(this.value)" style="width:40px;height:34px;border:2px solid var(--gray100);border-radius:10px;padding:2px;cursor:pointer;background:#fff;">
+      </label>
       <select class="inp" id="sortSel" onchange="filterList()">
         <option value="default">مرتب‌سازی: پایه و کلاس</option>
         <option value="most">بیشترین سوابق</option>
         <option value="least">کمترین سوابق</option>
+        <option value="absMost">بیشترین غیبت</option>
+        <option value="discMost">بیشترین بی‌انضباطی</option>
       </select>
     </div>
 
@@ -746,6 +847,7 @@
       <button onclick="enterSelMode()" style="background:var(--gray100);border:2px solid var(--gray100);color:var(--sub);padding:8px 16px;border-radius:12px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;">🖨️ پرینت گروهی</button>
     </div>
 
+    <div id="topPanel"></div>
     <div class="student-grid" id="studentGrid">
       <div class="spin-wrap"><div class="spinner"></div>در حال بارگذاری لیست...</div>
     </div>
@@ -1058,6 +1160,14 @@
 // CONFIG
 // ============================================================
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxlprCEWZgiDGoH0GGhbZqQknwzB2Ga5_1D6PKkIQ1_7JEJ6U3yr9ahFqo7O0xKsxeqzg/exec';
+// آدرس Web App سامانه مدرسه (برای خواندن عکس دانش‌آموزان از شیت ثبت‌نام)
+const SCHOOL_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwp06rHoa1g4fL_UZkNpY-zaKAlwCkV09jQwro1V6B4N9IdCOeJPBJeTjhoAU2Jw0yK/exec';
+// حد هشدار: از این تعداد به بالا، شمارش قرمز نشان داده می‌شود
+const ALERT_LIMIT = 5;
+let photoMap = {};
+let topLimit = { abs: 5, disc: 5 };
+let lastTopMap = {};
+let lastSplitMap = {};
 
 // رنگ‌های کارت به ترتیب پایه/کلاس
 const ACCENT_COLORS = [
@@ -1450,6 +1560,7 @@ async function fetchAllRecords(force = false) {
   if (!force && allRecordsPromise) return allRecordsPromise;
   allRecordsPromise = api('getAllDisciplineRecords').then(r => {
     allRecordsFlat = (r && r.success && Array.isArray(r.data)) ? r.data : [];
+    if (allRecordsFlat.length) { try { localStorage.setItem('disc_records_cache', JSON.stringify(allRecordsFlat)); } catch (e) {} }
     allRecordsPromise = null;
     return allRecordsFlat;
   }).catch(() => {
@@ -1532,6 +1643,13 @@ function recordsFor(s, flat) {
 // INIT
 // ============================================================
 window.addEventListener('load', async () => {
+  loadRowBg();
+  loadCachedSchoolInfo();
+  loadCachedRecords();
+  const showedCache = loadCachedStudents();
+  // همه درخواست‌ها هم‌زمان: لیست، اطلاعات تکمیلی و سوابق
+  loadSchoolPhotos();
+  fetchAllRecords(true);
   buildViolPills();
   buildActionPills();
   buildRecordedBySelect();
@@ -1539,15 +1657,35 @@ window.addEventListener('load', async () => {
   await loadStudents();
 });
 
+// نمایش فوری از نسخه ذخیره‌شده روی دستگاه (قبل از پاسخ سرور)
+function loadCachedStudents() {
+  try {
+    const cached = JSON.parse(localStorage.getItem('disc_students_cache') || 'null');
+    if (Array.isArray(cached) && cached.length) {
+      allStudents = cached;
+      applySchoolInfo();
+      filterList();
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function loadCachedRecords() {
+  try {
+    const cached = JSON.parse(localStorage.getItem('disc_records_cache') || 'null');
+    if (Array.isArray(cached) && cached.length) allRecordsFlat = cached;
+  } catch (e) {}
+}
+
 async function loadStudents() {
   const r = await api('getStudents');
   if (r.success && r.data) {
     allStudents = r.data;
+    applySchoolInfo();
     filterList();
-    // پیش‌بارگذاریِ کلِ سوابق در پس‌زمینه (بدون await) تا وقتی کاربر
-    // روی اولین دانش‌آموز کلیک کرد، دیگر منتظر دریافت از سرور نماند
-    fetchAllRecords();
-  } else {
+    try { localStorage.setItem('disc_students_cache', JSON.stringify(allStudents)); } catch (e) {}
+  } else if (!allStudents.length) {
     document.getElementById('studentGrid').innerHTML =
       `<div class="empty"><div class="e-icon">😢</div>
        <p>خطا در دریافت لیست دانش‌آموزان<br>
@@ -1608,6 +1746,32 @@ function updateCount() {
 let sortMode = 'default';
 let filterToken = 0;
 
+// ترکیب رنگی ردیف‌ها (پیش‌فرض: plain = همان رنگ انتخابی/سفید)
+function applyRowStyle(name) {
+  const classes = ['row-blue', 'row-green', 'row-yellow', 'row-pink', 'row-grad'];
+  document.documentElement.classList.remove(...classes);
+  if (name && name !== 'plain') document.documentElement.classList.add('row-' + name);
+  const sel = document.getElementById('rowStyleSel');
+  if (sel) sel.value = name || 'plain';
+  try { localStorage.setItem('disc_row_style', name || 'plain'); } catch(e) {}
+}
+
+// رنگ پس‌زمینه ردیف دانش‌آموزان (ذخیره روی همین دستگاه)
+function applyRowBg(color) {
+  document.documentElement.style.setProperty('--row-bg', color);
+  try { localStorage.setItem('disc_row_bg', color); } catch(e) {}
+}
+function loadRowBg() {
+  let c = '#ffffff';
+  try { c = localStorage.getItem('disc_row_bg') || '#ffffff'; } catch(e) {}
+  const pick = document.getElementById('rowBgPick');
+  if (pick) pick.value = c;
+  applyRowBg(c);
+  let st = 'plain';
+  try { st = localStorage.getItem('disc_row_style') || 'plain'; } catch(e) {}
+  applyRowStyle(st);
+}
+
 function filterList() {
   const search = document.getElementById('searchInp').value.trim().toLowerCase();
   const grade  = document.getElementById('gradeFilter').value;
@@ -1632,6 +1796,22 @@ function filterList() {
   if (sortMode === 'default') {
     lastFiltered = filtered;
     renderList(filtered);
+    return;
+  }
+
+  if (sortMode === 'absMost' || sortMode === 'discMost') {
+    const tk = ++filterToken;
+    const key = sortMode === 'absMost' ? 'abs' : 'disc';
+    getSplitCounts().then(map => {
+      if (tk !== filterToken) return;
+      filtered.sort((a, b) => {
+        const d = splitOf(b, map)[key] - splitOf(a, map)[key];
+        if (d !== 0) return d;
+        return a.family.localeCompare(b.family, 'fa');
+      });
+      lastFiltered = filtered;
+      renderList(filtered);
+    });
     return;
   }
 
@@ -1673,7 +1853,10 @@ function renderList(students) {
 
   // گروه‌بندی پایه/کلاس (فقط در حالت پیش‌فرض)، در غیر این صورت لیست یکجا
   const groups = [];
-  if (sortMode !== 'default') {
+  const gradeSel = document.getElementById('gradeFilter').value;
+  const classSel = document.getElementById('classFilter').value;
+  const showGroupLabels = sortMode === 'default' && (gradeSel || classSel);
+  if (!showGroupLabels) {
     groups.push({ label: null, items: students });
   } else {
     const groupMap = {};
@@ -1721,19 +1904,19 @@ function renderList(students) {
               <div style="font-size:15px;font-weight:700;color:var(--text);">${escHtml(s.name)} ${escHtml(s.family)}</div>
               <div style="font-size:12px;color:var(--sub);margin-top:2px;">پایه ${escHtml(s.grade)} – کلاس ${escHtml(s.class)}</div>
             </div>
-            <span class="badge-count show loading" id="cnt-${num}" onclick="event.stopPropagation()">…</span>
+            <span class="split-counts loading" id="cnt-${num}" onclick="event.stopPropagation()">…</span>
           </div>`;
       } else {
         // حالت عادی
         html += `
-          <div class="student-card" style="--card-accent:${color}">
+          <div class="student-card${num % 2 === 0 ? ' alt' : ''}" style="--card-accent:${color}">
             <div style="width:26px;height:26px;border-radius:8px;background:var(--gray100);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--sub);flex-shrink:0;">${toFa(String(num))}</div>
-            <div class="avatar" style="background:${color}">${s.name.charAt(0)}</div>
+            ${avatarHtml(s, color)}
             <div class="card-info">
               <div class="card-name">${escHtml(s.name)} ${escHtml(s.family)}</div>
-              <div class="card-meta">پایه ${escHtml(s.grade)} – کلاس ${escHtml(s.class)}${s.teacher ? ' | ' + escHtml(s.teacher) : ''}</div>
+              <div class="card-meta">پایه ${escHtml(s.grade)} – کلاس ${escHtml(s.class)}${s.teacher ? ' | ' + escHtml(s.teacher) : ''}</div>${phoneLinks(s)}
             </div>
-            <span class="badge-count show loading" id="cnt-${num}">…</span>
+            <span class="split-counts loading" id="cnt-${num}">…</span>
             <button class="open-btn" style="border-color:${color};color:${color}"
               onclick='openRecord(${JSON.stringify(s.name)},${JSON.stringify(s.family)},${JSON.stringify(s.grade)},${JSON.stringify(s.class)})'>
               📋 سوابق
@@ -1751,12 +1934,21 @@ function renderList(students) {
 // تعداد سوابق کنار نام هر دانش‌آموز
 // ============================================================
 async function loadRecordCounts(targets) {
-  const counts = await fetchDisciplineCounts();
+  const map = await getSplitCounts();
   targets.forEach(({ num, s }) => {
-    const badge = document.getElementById('cnt-' + num);
-    if (!badge) return;
-    renderCountBadge(badge, countForStudent(s, counts));
+    const el = document.getElementById('cnt-' + num);
+    if (!el || !el.isConnected) return;
+    renderSplitBadge(el, splitOf(s, map));
   });
+  updateTopPanel(map);
+}
+
+function renderSplitBadge(el, c) {
+  el.classList.remove('loading');
+  const hot = c.abs >= ALERT_LIMIT || c.disc >= ALERT_LIMIT;
+  el.innerHTML = `<span class="sc sc-abs ${c.abs ? '' : 'zero'} ${c.abs >= ALERT_LIMIT ? 'hot' : ''}">👻 غیبت: ${toFa(String(c.abs))}</span>` +
+                 `<span class="sc sc-disc ${c.disc ? '' : 'zero'} ${c.disc >= ALERT_LIMIT ? 'hot' : ''}">⚠️ بی‌انضباطی: ${toFa(String(c.disc))}</span>`;
+  el.title = hot ? 'تعداد سوابق به حد هشدار رسیده است' : '';
 }
 
 function renderCountBadge(badge, count) {
@@ -1774,6 +1966,241 @@ function renderCountBadge(badge, count) {
     badge.textContent = toFa(String(count)) + ' مورد';
     badge.classList.remove('empty-count');
   }
+}
+
+
+// ============================================================
+// عکس دانش‌آموزان از شیت سامانه مدرسه
+// ============================================================
+function toEnNum(v) {
+  return String(v == null ? '' : v)
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .trim();
+}
+
+function toDirectImageUrl(url) {
+  if (!url) return '';
+  const m = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w200`;
+  return url;
+}
+
+// اطلاعات تکمیلی دانش‌آموزان از شیت سامانه (عکس، تلفن پدر و مادر)
+// - همزمان با بارگذاری صفحه شروع می‌شود (موازی با لیست دانش‌آموزان)
+// - آخرین پاسخ روی همین دستگاه ذخیره می‌شود تا دفعه بعد فوراً نمایش داده شود
+let schoolInfoMap = null;
+
+function applySchoolInfo() {
+  if (!schoolInfoMap || !allStudents.length) return;
+  allStudents.forEach(st => {
+    const info = schoolInfoMap[fullKey(st.name + ' ' + st.family, toEnNum(st.grade), toEnNum(st.class))] || {};
+    st.photo = info.photo || '';
+    st.fatherPhone = info.father || '';
+    st.motherPhone = info.mother || '';
+  });
+}
+
+function loadCachedSchoolInfo() {
+  try { schoolInfoMap = JSON.parse(localStorage.getItem('disc_school_info') || 'null'); } catch (e) { schoolInfoMap = null; }
+}
+
+async function loadSchoolPhotos() {
+  if (!SCHOOL_SHEET_URL || SCHOOL_SHEET_URL.includes('PASTE_')) return;
+  try {
+    const res = await fetch(`${SCHOOL_SHEET_URL}?action=getAll&t=${Date.now()}`);
+    const json = await res.json();
+    const map = {};
+    (json.data || []).forEach(r => {
+      const full = (String(r['نام'] ?? '') + ' ' + String(r['نام خانوادگی'] ?? '')).trim();
+      const key = fullKey(full, toEnNum(r['پایه']), toEnNum(r['شماره کلاس']));
+      map[key] = {
+        photo: toDirectImageUrl(String(r['عکس'] ?? '').trim()),
+        father: toEnNum(r['موبایل پدر']).replace(/\s+/g, ''),
+        mother: toEnNum(r['موبایل مادر']).replace(/\s+/g, '')
+      };
+    });
+    schoolInfoMap = map;
+    try { localStorage.setItem('disc_school_info', JSON.stringify(map)); } catch (e) {}
+    applySchoolInfo();
+    if (allStudents.length) filterList();
+  } catch (e) {
+    console.error('خطا در دریافت اطلاعات تکمیلی از شیت سامانه:', e);
+  }
+}
+
+// لینک تماس و پیامک پدر/مادر (کلیک روی آن، صفحه سوابق را باز نمی‌کند)
+function phoneLinks(st) {
+  const items = [];
+  if (st.fatherPhone) items.push(`<span class="phone-item">👨 پدر: <a href="tel:${escHtml(st.fatherPhone)}" onclick="event.stopPropagation()">📞</a><a href="sms:${escHtml(st.fatherPhone)}" onclick="event.stopPropagation()">💬</a> <b>${escHtml(st.fatherPhone)}</b></span>`);
+  if (st.motherPhone) items.push(`<span class="phone-item">👩 مادر: <a href="tel:${escHtml(st.motherPhone)}" onclick="event.stopPropagation()">📞</a><a href="sms:${escHtml(st.motherPhone)}" onclick="event.stopPropagation()">💬</a> <b>${escHtml(st.motherPhone)}</b></span>`);
+  if (!items.length) return '';
+  return `<div class="phone-line">${items.join('')}</div>`;
+}
+
+// آواتار: عکس دانش‌آموز، یا حرف اول نام اگر عکسی نباشد یا لود نشود
+function printWhenReady(forceFlow = false) {
+  const applyFn = () => {
+    if (forceFlow) { const sv = printMode; printMode = 'flow'; applyPrintLayout(); printMode = sv; }
+    else applyPrintLayout();
+  };
+  const done = () => { applyFn(); window.print(); };
+  applyFn();
+  const pending = [...document.querySelectorAll('#printArea img')].filter(i => !i.complete);
+  if (!pending.length) { setTimeout(done, 150); return; }
+  let left = pending.length;
+  const finish = () => { if (--left <= 0) setTimeout(done, 150); };
+  pending.forEach(i => { i.addEventListener('load', finish, { once: true }); i.addEventListener('error', finish, { once: true }); });
+  setTimeout(() => { if (left > 0) { left = 0; done(); } }, 5000);
+}
+
+function avatarFail(img) {
+  const d = document.createElement('div');
+  d.className = 'avatar';
+  d.style.background = img.dataset.bg;
+  d.textContent = img.dataset.letter;
+  img.replaceWith(d);
+}
+
+function avatarHtml(s, color) {
+  const letter = escHtml((s.name || '').charAt(0));
+  if (!s.photo) return `<div class="avatar" style="background:${color}">${letter}</div>`;
+  return `<img class="avatar-img" src="${escHtml(s.photo)}" alt="" data-bg="${color}" data-letter="${letter}" onerror="avatarFail(this)">`;
+}
+
+function smallAvatarHtml(s, color) {
+  const letter = escHtml((s.name || '').charAt(0));
+  if (!s.photo) return `<div class="rank-avatar-fallback" style="background:${color}">${letter}</div>`;
+  return `<img class="rank-avatar" src="${escHtml(s.photo)}" alt="" data-bg="${color}" data-letter="${letter}" onerror="avatarFail(this)">`;
+}
+
+// ============================================================
+// شمارش جدا: غیبت (غیبت موجه/غیرموجه) و بی‌انضباطی (همه سوابق به‌جز غیبت و تشویق)
+// ============================================================
+function buildSplitCounts(flat) {
+  const m = {};
+  flat.forEach(r => {
+    const k = recordFullKey(r);
+    if (!m[k]) m[k] = { abs: 0, disc: 0 };
+    const t = String(r.type || '');
+    if (t.startsWith('غیبت')) m[k].abs++;
+    else if (t !== 'تشویق') m[k].disc++;
+  });
+  return m;
+}
+
+async function getSplitCounts() {
+  const flat = await fetchAllRecords();
+  lastSplitMap = buildSplitCounts(flat || []);
+  return lastSplitMap;
+}
+
+function splitOf(s, map) {
+  return (map && map[studentFullKey(s)]) || { abs: 0, disc: 0 };
+}
+
+// فهرست بالای لیست: بیشترین غیبت و بیشترین بی‌انضباطی (جدا از هم)
+function updateTopPanel(map) {
+  lastTopMap = map || {};
+  const panel = document.getElementById('topPanel');
+  if (!panel) return;
+  const rows = allStudents.map(st => ({ st, ...splitOf(st, lastTopMap) }));
+  const byAbs  = rows.filter(x => x.abs > 0)
+    .sort((a, b) => b.abs - a.abs || a.st.family.localeCompare(b.st.family, 'fa'));
+  const byDisc = rows.filter(x => x.disc > 0)
+    .sort((a, b) => b.disc - a.disc || a.st.family.localeCompare(b.st.family, 'fa'));
+
+  const col = (title, list, key) => {
+    const lim = topLimit[key];
+    const shown = list.slice(0, lim);
+    const canMore = list.length > lim;
+    const canLess = lim > 5;
+    const theme = key === 'abs' ? 'abs' : 'disc';
+    return `
+    <div class="rank-col ${theme}">
+      <div class="rank-col-head ${theme}">
+        <span>${title}</span>
+        <span class="rank-col-total">${toFa(String(list.length))} نفر</span>
+      </div>
+      ${shown.length ? shown.map((x, i) => {
+        const v = x[key];
+        const hot = v >= ALERT_LIMIT ? 'hot' : '';
+        const color = accentForIndex(i);
+        return `<div class="rank-item ${theme}" onclick='openRecord(${JSON.stringify(x.st.name)},${JSON.stringify(x.st.family)},${JSON.stringify(x.st.grade)},${JSON.stringify(x.st.class)})'>
+          <span class="rk">${toFa(String(i + 1))}</span>
+          ${smallAvatarHtml(x.st, color)}
+          <div class="rn">
+            <div class="rn-name">${escHtml(x.st.name)} ${escHtml(x.st.family)}</div>
+            <div class="rm">پایه ${escHtml(x.st.grade)} – کلاس ${escHtml(x.st.class)}</div>
+            ${phoneLinks(x.st)}
+          </div>
+          <span class="rc ${hot}">${toFa(String(v))}</span>
+        </div>`;
+      }).join('') : '<div class="rank-empty">موردی ثبت نشده</div>'}
+      ${(canMore || canLess) ? `<div class="rank-more">
+        ${canMore ? `<button class="btn btn-small" onclick="topShowMore('${key}')">▼ بیشتر (+${toFa('5')})</button>` : ''}
+        ${canLess ? `<button class="btn btn-small" onclick="topShowLess('${key}')">▲ کمتر</button>` : ''}
+      </div>` : ''}
+      <div class="rank-foot">نمایش ${toFa(String(shown.length))} از ${toFa(String(list.length))}</div>
+    </div>`;
+  };
+
+  const wasOpen = !!(panel.querySelector('details') && panel.querySelector('details').open);
+  panel.innerHTML = `
+    <details class="sec-card rank-details" style="margin-bottom:14px;" ${wasOpen ? 'open' : ''}>
+      <summary style="cursor:pointer;list-style:none;font-size:15px;font-weight:900;display:flex;justify-content:space-between;align-items:center;">
+        <span>🏆 بیشترین سوابق (غیبت و بی‌انضباطی)</span>
+        <span style="font-size:12px;color:var(--sub);font-weight:700;">▾ نمایش / پنهان</span>
+      </summary>
+      <div style="display:flex;justify-content:flex-end;margin:10px 0;">
+        <button class="btn btn-primary btn-sm" onclick="printRankingReport()">🖨️ چاپ فهرست با عکس</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        ${col('👻 بیشترین غیبت', byAbs, 'abs')}
+        ${col('⚠️ بیشترین بی‌انضباطی', byDisc, 'disc')}
+      </div>
+      <div style="font-size:11px;color:var(--sub);margin-top:8px;">شماره‌های قرمز یعنی به حد هشدار (${toFa(String(ALERT_LIMIT))} مورد) رسیده‌اند.</div>
+    </details>`;
+}
+
+function topShowMore(key) { topLimit[key] += 5; updateTopPanel(lastTopMap); }
+function topShowLess(key) { topLimit[key] = 5; updateTopPanel(lastTopMap); }
+
+// چاپ فهرست کامل با عکس: بی‌انضباطی و غیبت، هر کدام جدا و مرتب
+function printRankingReport() {
+  const rows = allStudents.map(st => ({ st, ...splitOf(st, lastTopMap) }));
+  const byDisc = rows.filter(x => x.disc > 0).sort((a, b) => b.disc - a.disc || a.st.family.localeCompare(b.st.family, 'fa'));
+  const byAbs  = rows.filter(x => x.abs > 0).sort((a, b) => b.abs - a.abs || a.st.family.localeCompare(b.st.family, 'fa'));
+
+  const table = (list, key) => list.length ? `
+    <table class="p-table">
+      <colgroup><col style="width:5%"><col style="width:10%"><col style="width:27%"><col style="width:20%"><col style="width:20%"><col style="width:18%"></colgroup>
+      <thead><tr><th>#</th><th>عکس</th><th>نام و نام خانوادگی</th><th>پایه / کلاس</th><th>تلفن پدر / مادر</th><th>تعداد</th></tr></thead>
+      <tbody>${list.map((x, i) => `
+        <tr>
+          <td style="text-align:center">${toFa(String(i + 1))}</td>
+          <td style="text-align:center">${x.st.photo ? `<img src="${escHtml(x.st.photo)}" referrerpolicy="no-referrer" data-bg="#7f8c8d" data-letter="${escHtml(x.st.name.charAt(0))}" onerror="avatarFail(this)" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">` : `<span style="display:inline-block;width:40px;height:40px;border-radius:50%;background:#dfe3ea;line-height:40px;">${escHtml(x.st.name.charAt(0))}</span>`}</td>
+          <td>${escHtml(x.st.name)} ${escHtml(x.st.family)}</td>
+          <td style="text-align:center">پایه ${escHtml(x.st.grade)} – کلاس ${escHtml(x.st.class)}</td>
+          <td style="text-align:center;direction:ltr;font-size:10px;">${escHtml(x.st.fatherPhone || '—')}<br>${escHtml(x.st.motherPhone || '—')}</td>
+          <td style="text-align:center;font-weight:900;color:${x[key] >= ALERT_LIMIT ? '#c0392b' : '#333'}">${toFa(String(x[key]))}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>` : '<p style="font-size:12px;color:#777;">موردی ثبت نشده</p>';
+
+  document.getElementById('printArea').innerHTML = `
+    <div class="p-page">
+      <div class="group-print-header">
+        <div style="font-size:14px;font-weight:900;color:#333">دبستان پسرانه شهید نیاسری ۱</div>
+        <div style="font-size:19px;font-weight:900;margin:5px 0">🏆 فهرست دانش‌آموزان با بیشترین سوابق</div>
+        <div style="font-size:11px;color:#666">تاریخ چاپ: ${getTodayPersian()}</div>
+      </div>
+      <h3 style="font-size:15px;margin:10px 0 6px;">⚠️ بیشترین بی‌انضباطی</h3>
+      ${table(byDisc, 'disc')}
+      <h3 style="font-size:15px;margin:14px 0 6px;">👻 بیشترین غیبت</h3>
+      ${table(byAbs, 'abs')}
+    </div>`;
+  printWhenReady(true);
 }
 
 // ============================================================
@@ -1795,6 +2222,7 @@ async function buildGroupPrintContent() {
 
   // دریافت همهٔ سوابق با یک درخواست (به‌جای یک درخواست جدا برای هر دانش‌آموز) — سرعت چاپ گروهی چند برابر می‌شود
   const flat = await fetchAllRecords();
+  const splitAll = buildSplitCounts(flat || []);
   const recordsPerStudent = chosen.map(s =>
     recordsFor(s, flat).sort((a,b) => dateKey(a.date) - dateKey(b.date))
   );
@@ -1825,7 +2253,12 @@ async function buildGroupPrintContent() {
 
     blocks += `
       <div class="group-student-block">
-        <h3>${escHtml(s.name)} ${escHtml(s.family)} &nbsp;|&nbsp; پایه ${escHtml(s.grade)} – کلاس ${escHtml(s.class)}</h3>
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${s.photo ? `<img src="${escHtml(s.photo)}" referrerpolicy="no-referrer" data-bg="#e53935" data-letter="${escHtml(s.name.charAt(0))}" onerror="avatarFail(this)" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid #e53935;">` : ''}
+          <h3 style="margin:0;">${escHtml(s.name)} ${escHtml(s.family)} &nbsp;|&nbsp; پایه ${escHtml(s.grade)} – کلاس ${escHtml(s.class)}
+            &nbsp;|&nbsp; <span style="color:#c0392b">غیبت: ${toFa(String(splitOf(s, splitAll).abs))}</span>
+            &nbsp;|&nbsp; <span style="color:#856404">بی‌انضباطی: ${toFa(String(splitOf(s, splitAll).disc))}</span></h3>
+        </div>
         <table class="p-table">
           <colgroup><col style="width:4%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:34%"><col style="width:22%"><col style="width:12%"></colgroup>
           <thead><tr><th>#</th><th>روز</th><th>تاریخ</th><th>نوع</th><th>شرح موضوع</th><th>اقدام</th><th>ثبت‌کننده</th></tr></thead>
@@ -1845,7 +2278,7 @@ async function buildGroupPrintContent() {
       <div class="p-footer"><div class="p-sign"><div class="p-sign-line">امضا و مهر مدیر مدرسه</div></div></div>
     </div>`;
 
-  setTimeout(() => { applyPrintLayout(); window.print(); }, 150);
+  printWhenReady();
 }
 
 
@@ -1857,6 +2290,15 @@ async function openRecord(name, family, grade, classNum) {
   currentStudent = {name, family, grade, class: classNum};
   document.getElementById('bannerName').textContent = name + ' ' + family;
   document.getElementById('bannerMeta').textContent = 'پایه ' + grade + ' – کلاس ' + classNum;
+  {
+    const st = allStudents.find(x => studentFullKey(x) === fullKey(name + ' ' + family, grade, classNum));
+    const ico = document.querySelector('#studentBanner .s-ico');
+    if (ico) ico.innerHTML = (st && st.photo)
+      ? `<img src="${escHtml(st.photo)}" style="width:64px;height:64px;border-radius:16px;object-fit:cover;">`
+      : '🧒';
+    const sp = splitOf({ name, family, grade, class: classNum }, lastSplitMap);
+    document.getElementById('bannerMeta').textContent += ` | غیبت: ${toFa(String(sp.abs))} | بی‌انضباطی: ${toFa(String(sp.disc))}`;
+  }
 
   // reset form
   document.getElementById('discDate').value = getTodayPersian();
@@ -2232,6 +2674,7 @@ function applyPrintLayout() {
   page.style.transform = '';
   page.style.width = '';
   page.style.transformOrigin = '';
+  page.style.zoom = '';
   page.classList.remove('p-flow');
 
   if (printMode === 'flow') {
@@ -2252,10 +2695,15 @@ function applyPrintLayout() {
   area.style.cssText = prevCss;
 
   const scale = contentH > usableHpx ? (usableHpx / contentH) : 1;
+  // اگر برای جا شدن در یک برگه باید خیلی کوچک شود (خوانا نیست)، خودکار به حالت پشت سر هم برود
+  if (scale < 0.6) {
+    page.classList.add('p-flow');
+    return;
+  }
   if (scale < 1) {
-    page.style.transformOrigin = 'top right';
-    page.style.transform = `scale(${scale})`;
-    page.style.width = `${100 / scale}%`;
+    // کوچک‌نمایی با zoom (نه transform): در چاپ گروهی و فهرست‌های بلند، transform
+    // باعث می‌شد محتوا از صفحه بیرون بزند و برگه خالی یا بریده چاپ شود
+    page.style.zoom = String(scale);
   }
 }
 
@@ -2299,6 +2747,12 @@ function buildSinglePrintContent() {
       }).join('')
     : `<tr><td colspan="7" style="text-align:center;color:#999;padding:16px;">موردی ثبت نشده است</td></tr>`;
 
+  // عکس دانش‌آموز برای چاپ
+  const stObj = allStudents.find(x => fullKey(x.name + ' ' + x.family, toEnNum(x.grade), toEnNum(x.class)) === fullKey(s.name + ' ' + s.family, toEnNum(s.grade), toEnNum(s.class)));
+  const stPhoto = stObj && stObj.photo
+    ? `<img src="${escHtml(stObj.photo)}" referrerpolicy="no-referrer" data-bg="#7f8c8d" data-letter="${escHtml(s.name.charAt(0))}" onerror="avatarFail(this)" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid #bbb;">`
+    : '';
+  const spAbs = splitOf(s, lastSplitMap);
   // آمار ساده
   const total = currentRecords.length;
   const typeCounts = {};
@@ -2316,8 +2770,11 @@ function buildSinglePrintContent() {
     <div class="p-date">تاریخ چاپ: ${today}</div>
   </div>
 
-  <div class="p-student-bar">
+  <div class="p-student-bar" style="align-items:center;">
+    ${stPhoto}
     <span>نام و نام خانوادگی: <b>${escHtml(s.name)} ${escHtml(s.family)}</b></span>
+    <span>غیبت: <b>${toFa(String(spAbs.abs))}</b></span>
+    <span>بی‌انضباطی: <b>${toFa(String(spAbs.disc))}</b></span>
     <span>پایه: <b>${escHtml(s.grade)}</b></span>
     <span>کلاس: <b>${escHtml(s.class)}</b></span>
     <span>تعداد سوابق: <b>${toFa(String(total))} مورد</b></span>
@@ -2351,7 +2808,7 @@ function buildSinglePrintContent() {
 
 </div>`;
 
-  setTimeout(() => { applyPrintLayout(); window.print(); }, 120);
+  printWhenReady();
 }
 
 // ============================================================
