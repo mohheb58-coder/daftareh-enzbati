@@ -966,8 +966,6 @@
     <div>
       <label class="fl">سال</label>
       <select class="inp" id="dpYear">
-        <option value="1403">۱۴۰۳</option>
-        <option value="1404" selected>۱۴۰۴</option>
       </select>
     </div>
     <div style="margin-top:12px;">
@@ -2591,6 +2589,16 @@ const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مر�
                 'مهر','آبان','آذر','دی','بهمن','اسفند'];
 
 function initDatePicker() {
+  // سال‌ها از ۱۴۰۳ تا ۱۴۱۰ (یا سال جاری + یک سال، هر کدام بزرگ‌تر باشد) ساخته می‌شوند
+  const sel = document.getElementById('dpYear');
+  const curY = parseInt(getTodayPersian().split('/')[0], 10) || 1405;
+  let yOpts = '';
+  const lastY = Math.max(1410, curY + 1);
+  for (let y = 1403; y <= lastY; y++) {
+    yOpts += `<option value="${y}"${y === curY ? ' selected' : ''}>${toFa(y)}</option>`;
+  }
+  sel.innerHTML = yOpts;
+
   const grid = document.getElementById('dpMonthGrid');
   grid.innerHTML = MONTHS.map((m,i) =>
     `<button class="dp-btn" onclick="pickMonth(${i+1})">${m}</button>`
