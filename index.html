@@ -467,19 +467,16 @@
 
   /* ===== DATE PICKER MODAL ===== */
   .dp-overlay {
-    position: fixed;
+    display: none; position: fixed;
     inset: 0; background: rgba(45,58,80,.5);
     z-index: 500;
-    display: flex; align-items: center; justify-content: center;
-    overflow-y: auto; padding: 12px; box-sizing: border-box;
+    align-items: center; justify-content: center;
   }
-  .dp-overlay:not(.open) { display: none; }
+  .dp-overlay.open { display: flex; }
   .dp-box {
     background: #fff; border-radius: 22px;
     padding: 24px; width: 340px; max-width: 94vw;
     box-shadow: 0 16px 48px rgba(0,0,0,.22);
-    margin: auto; box-sizing: border-box;
-    max-height: calc(100vh - 24px); overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
   .dp-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 16px; color: var(--text); }
   .dp-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; }
@@ -492,7 +489,6 @@
     cursor: pointer; transition: all .15s; color: var(--text);
   }
   .dp-btn:hover { border-color: var(--violet); background: #f3f0ff; color: var(--violet); }
-  .dp-btn.sel { background: var(--violet); border-color: var(--violet); color: #fff; }
   .dp-close {
     background: none; border: none; font-size: 22px; cursor: pointer;
     color: var(--sub); float: left; line-height: 1;
@@ -783,6 +779,7 @@
       <div class="header-sub">دبستان شهید نیاسری ۱</div>
     </div>
     <button class="header-back" id="btnBack" onclick="goBack()">← بازگشت</button>
+    <button onclick="openAbsenceReasonPanel()" title="دلیل غیبت" style="background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.4);color:#fff;padding:8px 12px;border-radius:30px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap;">📨 دلیل غیبت</button>
     <button onclick="openBackupPanel()" title="بکاپ کامل" style="background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.4);color:#fff;padding:8px 14px;border-radius:30px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;white-space:nowrap;">💾</button>
   </div>
 </header>
@@ -970,6 +967,8 @@
     <div>
       <label class="fl">سال</label>
       <select class="inp" id="dpYear">
+        <option value="1403">۱۴۰۳</option>
+        <option value="1404" selected>۱۴۰۴</option>
       </select>
     </div>
     <div style="margin-top:12px;">
@@ -1156,6 +1155,31 @@
 
 <!-- ======= PRINT AREA ======= -->
 <div id="printArea"></div>
+
+
+<div id="absReasonModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9000;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#fff;border-radius:16px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:16px;direction:rtl;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div style="font-weight:800;font-size:16px;">📨 دلیل غیبت</div>
+      <button onclick="closeAbsenceReasonPanel()" style="background:none;border:none;font-size:20px;cursor:pointer;">✖</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+      <label style="font-size:13px;font-weight:700;">تاریخ غیبت:</label>
+      <select class="inp" id="arDate" onchange="renderAbsenceReasonPanel()" style="min-width:160px;"></select>
+      <button class="btn-sm" onclick="renderAbsenceReasonPanel(true)" style="padding:6px 12px;border-radius:8px;border:none;background:#e0e7ff;cursor:pointer;">🔄 بروزرسانی پاسخ‌ها</button>
+    </div>
+    <div style="background:#f1f5f9;border-radius:12px;padding:10px;margin-bottom:12px;">
+      <div style="font-size:13px;margin-bottom:8px;">لینک زیر را برای اولیای غایبان بفرستید. اولیا با کد ملی دانش‌آموز، دلیل غیبت را ثبت می‌کنند.</div>
+      <div id="arLink" style="direction:ltr;text-align:left;font-size:12px;word-break:break-all;background:#fff;border-radius:8px;padding:8px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button onclick="copyAbsenceLink()" style="padding:8px 14px;border:none;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">📋 کپی لینک</button>
+        <button onclick="shareAbsenceLink()" style="padding:8px 14px;border:none;border-radius:8px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">📤 ارسال</button>
+        <button onclick="sendAbsentListToServer()" style="padding:8px 14px;border:none;border-radius:8px;background:#f59e0b;color:#fff;font-weight:700;cursor:pointer;">📤 ثبت فهرست غایبان برای فرم اولیا</button>
+      </div>
+    </div>
+    <div id="arList"></div>
+  </div>
+</div>
 
 <script>
 // ============================================================
@@ -1521,6 +1545,121 @@ function doFullRestore(e) {
 // ============================================================
 // API — دقیقاً همان الگوی callAPI فایل اصلی
 // ============================================================
+
+// ===================== دلیل غیبت (لینک اولیا) =====================
+var ABSENCE_FORM_URL = 'https://mohheb58-coder.github.io/absence-reason/';
+window._attCache = window._attCache || {};
+// غیبت‌های ثبت‌شده توسط معلم‌ها در حضور و غیاب همان روز (بدون نیاز به ارسال دستی)
+async function importAttendanceAbsences(date){
+  var out=[];
+  try{
+    var r = await api('getDailyAbsences', {date:date});
+    if(!r || !r.success || !Array.isArray(r.data)) return out;
+    r.data.forEach(function(item){
+      (item.students||[]).forEach(function(full){
+        var txt=String(full||'').trim();
+        var st = allStudents.find(function(x){ return (x.name+' '+x.family).trim()===txt; });
+        if(!st){
+          var parts=txt.split(/\s+/);
+          st = allStudents.find(function(x){ return x.name===parts[0] && x.family===parts.slice(1).join(' '); }) || {name:parts[0]||'', family:parts.slice(1).join(' ')};
+        }
+        out.push({name:st.name, family:st.family, grade:item.grade||st.grade||'', classNum:String(item.class||st.class||''), code:st.kodMelli||''});
+      });
+    });
+  }catch(e){}
+  return out;
+}
+function arAbsentDates(){
+  var set={};
+  (allRecordsFlat||[]).forEach(function(r){ if(String(r.type||'').indexOf('غیبت')===0 && r.date) set[r.date]=true; });
+  return Object.keys(set);
+}
+async function openAbsenceReasonPanel(){
+  document.getElementById('absReasonModal').style.display='flex';
+  if(!allRecordsFlat || !allRecordsFlat.length){ try { await fetchAllRecords(); } catch(e){} }
+  var dates=arAbsentDates();
+  var today=(typeof getTodayPersian==='function')?getTodayPersian():'';
+  if(dates.indexOf(today)<0 && today) dates.unshift(today);
+  dates.sort(function(a,b){ return String(b).localeCompare(String(a)); });
+  document.getElementById('arDate').innerHTML = dates.length ? dates.map(function(d){ return '<option value="'+d+'">'+d+'</option>'; }).join('') : '<option value="">بدون تاریخ</option>';
+  renderAbsenceReasonPanel();
+}
+function closeAbsenceReasonPanel(){ document.getElementById('absReasonModal').style.display='none'; }
+function arAbsentStudents(date){
+  var seen={}, out=[];
+  (allRecordsFlat||[]).forEach(function(r){
+    if(String(r.type||'').indexOf('غیبت')!==0 || r.date!==date) return;
+    var k=r.name+'|'+r.family;
+    if(seen[k]) return;
+    seen[k]=true;
+    var st=allStudents.find(function(x){ return x.name===r.name && x.family===r.family; }) || {};
+    out.push({name:r.name, family:r.family, grade:r.grade||st.grade||'', classNum:r.class||st.class||'', code:st.kodMelli||''});
+  });
+  (window._attCache[date]||[]).forEach(function(x){
+    var k=x.name+'|'+x.family;
+    if(seen[k]) return;
+    seen[k]=true;
+    out.push(x);
+  });
+  return out.sort(function(a,b){ return (a.grade+a.classNum).localeCompare(b.grade+b.classNum,'fa') || a.family.localeCompare(b.family,'fa'); });
+}
+async function renderAbsenceReasonPanel(refresh){
+  var date=document.getElementById('arDate').value;
+  if(date && (refresh || !window._attCache[date])) window._attCache[date] = await importAttendanceAbsences(date);
+  var link = ABSENCE_FORM_URL + (date ? ('?d='+encodeURIComponent(date)) : '');
+  document.getElementById('arLink').textContent = link;
+  window._arLink = link;
+  var list=arAbsentStudents(date);
+  var resp = {};
+  try {
+    var r = await api('getAbsenceReasons', {date: date});
+    if(r && r.success && Array.isArray(r.data)) r.data.forEach(function(x){ resp[String(x.nationalId)]=x; });
+  } catch(e){}
+  var answered=0;
+  var rows = list.map(function(st,i){
+    var a = st.code ? resp[st.code] : null;
+    if(a) answered++;
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+st.name+' '+st.family+'</td>'+
+      '<td>'+st.grade+' – '+st.classNum+'</td>'+
+      '<td style="direction:ltr">'+(st.code||'—')+'</td>'+
+      '<td>'+(a ? '✅ '+a.reason+(a.note?(' ('+a.note+')'):'') : '<span style="color:#92400e">⏳ بی‌پاسخ</span>')+'</td>'+
+      '</tr>';
+  }).join('');
+  document.getElementById('arList').innerHTML =
+    '<div style="font-weight:800;margin-bottom:6px;">👻 غایبان '+date+' ('+list.length+' نفر) — پاسخ داده: '+answered+'</div>'+
+    (list.length ? '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#e0e7ff"><th style="padding:6px;border:1px solid #ccc">#</th><th style="padding:6px;border:1px solid #ccc">نام</th><th style="padding:6px;border:1px solid #ccc">پایه/کلاس</th><th style="padding:6px;border:1px solid #ccc">کد ملی</th><th style="padding:6px;border:1px solid #ccc">دلیل غیبت</th></tr></thead><tbody>'+rows+'</tbody></table></div>' : '<div style="color:#666;padding:8px;">غیبتی برای این تاریخ ثبت نشده است</div>');
+}
+// ثبت فهرست غایبان روز (با کد ملی) در سرور تا فرم اولیا فقط برای غایبان همان روز جواب بدهد
+async function sendAbsentListToServer(){
+  var date=document.getElementById('arDate').value;
+  if(!date){ alert('تاریخ را انتخاب کنید'); return; }
+  if(!window._attCache[date]) window._attCache[date] = await importAttendanceAbsences(date);
+  var list=arAbsentStudents(date);
+  if(!list.length){ alert('غیبتی برای این تاریخ نیست'); return; }
+  var missing=list.filter(function(x){ return !x.code; });
+  var students=list.filter(function(x){ return x.code; }).map(function(x){
+    return {nationalId:x.code, name:x.name, family:x.family, grade:x.grade, classNum:x.classNum};
+  });
+  var r=await api('saveDailyAbsentList', {date:date, students:students});
+  if(r && r.success){
+    alert('✅ '+students.length+' غایب برای فرم اولیا ثبت شد' + (missing.length ? ('\n⚠️ '+missing.length+' نفر کد ملی نداشتند و ثبت نشدند: '+missing.map(function(x){return x.name+' '+x.family;}).join('، ')) : ''));
+  } else {
+    alert('❌ خطا در ثبت فهرست: ' + ((r && r.message) || ''));
+  }
+}
+function copyAbsenceLink(){
+  var t=window._arLink||'';
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ alert('✅ لینک کپی شد'); }).catch(function(){ prompt('لینک را کپی کنید:', t); });
+  else prompt('لینک را کپی کنید:', t);
+}
+function shareAbsenceLink(){
+  var t=window._arLink||'';
+  if(navigator.share) navigator.share({title:'دلیل غیبت', text:'لطفاً دلیل غیبت فرزندتان را ثبت کنید:', url:t}).catch(function(){});
+  else copyAbsenceLink();
+}
+
 async function api(actionName, data={}) {
   try {
     // {...data, action} — دقیقاً مثل فایل اصلی
@@ -1998,6 +2137,7 @@ function applySchoolInfo() {
   allStudents.forEach(st => {
     const info = schoolInfoMap[fullKey(st.name + ' ' + st.family, toEnNum(st.grade), toEnNum(st.class))] || {};
     st.photo = info.photo || '';
+    st.kodMelli = info.code || '';
     st.fatherPhone = info.father || '';
     st.motherPhone = info.mother || '';
   });
@@ -2018,6 +2158,7 @@ async function loadSchoolPhotos() {
       const key = fullKey(full, toEnNum(r['پایه']), toEnNum(r['شماره کلاس']));
       map[key] = {
         photo: toDirectImageUrl(String(r['عکس'] ?? '').trim()),
+        code: toEnNum(r['کد ملی']).replace(/\D/g,''),
         father: toEnNum(r['موبایل پدر']).replace(/\s+/g, ''),
         mother: toEnNum(r['موبایل مادر']).replace(/\s+/g, '')
       };
@@ -2593,63 +2734,31 @@ const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مر�
                 'مهر','آبان','آذر','دی','بهمن','اسفند'];
 
 function initDatePicker() {
-  // سال‌ها از ۱۴۰۳ تا ۱۴۱۰ (یا سال جاری + یک سال، هر کدام بزرگ‌تر باشد) ساخته می‌شوند
-  const sel = document.getElementById('dpYear');
-  const curY = parseInt(getTodayPersian().split('/')[0], 10) || 1405;
-  let yOpts = '';
-  const lastY = Math.max(1410, curY + 1);
-  for (let y = 1403; y <= lastY; y++) {
-    yOpts += `<option value="${y}"${y === curY ? ' selected' : ''}>${toFa(y)}</option>`;
-  }
-  sel.innerHTML = yOpts;
-
   const grid = document.getElementById('dpMonthGrid');
   grid.innerHTML = MONTHS.map((m,i) =>
     `<button class="dp-btn" onclick="pickMonth(${i+1})">${m}</button>`
   ).join('');
 }
-function markSelected(gridId, idx) {
-  document.querySelectorAll('#' + gridId + ' .dp-btn').forEach((b, i) => {
-    b.classList.toggle('sel', i === idx);
-  });
-}
-function buildDayGrid(m, selectedDay) {
-  const days = m<=6?31:(m<=11?30:29);
-  const grid = document.getElementById('dpDayGrid');
-  grid.innerHTML = '';
-  grid.style.gridTemplateColumns = 'repeat(7,1fr)';
-  for(let d=1;d<=days;d++) {
-    const b = document.createElement('button');
-    b.className='dp-btn' + (d===selectedDay ? ' sel' : '');
-    b.textContent=d;
-    b.onclick=()=>pickDay(m,d);
-    grid.appendChild(b);
-  }
-  document.getElementById('dpDayWrap').style.display='block';
-}
 function openDatePicker() {
   document.getElementById('dpOverlay').classList.add('open');
-  // اگر تاریخی قبلاً انتخاب شده، همان سال/ماه/روز را نشان بده
-  const cur = (document.getElementById('discDate').value || '').split('/').map(x => parseInt(x,10));
-  const sel = document.getElementById('dpYear');
-  if (cur.length === 3 && cur[0] && cur[1] && cur[2]) {
-    if ([...sel.options].some(o => +o.value === cur[0])) sel.value = String(cur[0]);
-    dpSelectedMonth = cur[1];
-    markSelected('dpMonthGrid', cur[1]-1);
-    buildDayGrid(cur[1], cur[2]);
-  } else {
-    dpSelectedMonth = null;
-    markSelected('dpMonthGrid', -1);
-    document.getElementById('dpDayWrap').style.display='none';
-  }
+  document.getElementById('dpDayWrap').style.display='none';
+  dpSelectedMonth = null;
 }
 function closeDatePicker() {
   document.getElementById('dpOverlay').classList.remove('open');
 }
 function pickMonth(m) {
   dpSelectedMonth = m;
-  markSelected('dpMonthGrid', m-1);
-  buildDayGrid(m, null);
+  const days = m<=6?31:(m<=11?30:29);
+  const grid = document.getElementById('dpDayGrid');
+  grid.innerHTML = '';
+  for(let d=1;d<=days;d++) {
+    const b = document.createElement('button');
+    b.className='dp-btn'; b.textContent=d;
+    b.onclick=()=>pickDay(m,d);
+    grid.appendChild(b);
+  }
+  document.getElementById('dpDayWrap').style.display='block';
 }
 function pickDay(m, d) {
   const y = document.getElementById('dpYear').value;
